@@ -27,7 +27,7 @@ const HQ = [58.40, 23.562];
 
 const mks = $('mks');
 const mkEl = (o, cls) => { const d = document.createElement('div'); d.className = 'mk ' + (cls || ''); d.innerHTML = `<i></i><span data-ar="${o[1]}">${o[0]}</span>`; mks.appendChild(d); return { el: d, x: MX(o[2]), y: MY(o[3]) } };
-const cityEls = cities.map(c => Object.assign(mkEl(c, c[4]), { cap: c[4] === 'cap' }));
+const cityEls = cities.map(c => Object.assign(mkEl(c, c[4]), { cap: c[4] === 'cap', l: c[4] === 'l' }));
 const localEls = locals.map(c => mkEl(c, 'loc'));
 
 const imgs = LAYERS.map(() => null);
@@ -59,6 +59,7 @@ function resize() {
  K1 = { cx: MX(58.40), cy: MY(23.60), mpp: 42000 / base };
  K2 = { cx: MX(HQ[0]), cy: MY(HQ[1]), mpp: 9000 / base };
  K4 = { cx: MX(58.43), cy: MY(23.585), mpp: 95000 / base };
+ for (const m of cityEls) m.w = m.el.querySelector('span').offsetWidth || 60;
  const sr = stage.getBoundingClientRect();
  tiles.forEach((t, k) => { const s = t.style.transform; t.style.transform = 'none'; const r = t.getBoundingClientRect(); tileC[k] = [r.left - sr.left + r.width / 2, r.top - sr.top + r.height / 2]; t.style.transform = s });
 }
@@ -121,6 +122,7 @@ function drawClouds(p, now) {
 }
 
 const side = $('side'), hq = $('hq'), hqc = hq.querySelector('.hq-c'), scrim = $('scrim'), rail = $('rail');
+const C0in = document.querySelector('#c0 .in');
 const C0 = $('c0'), C1 = $('c1'), C2 = $('c2'), cue = $('cue'), hcard = $('hcard'), altEl = $('alt'), posEl = $('pos');
 let pS = 0, running = true, visible = true;
 const fmtAlt = m => m >= 10000 ? Math.round(m / 1000).toLocaleString('en') + ' km' : m >= 1000 ? (m / 1000).toFixed(1) + ' km' : Math.round(m) + ' m';
@@ -145,8 +147,12 @@ function frame(now, force) {
  // markers
  const fadeIn = t0 ? clamp((now - t0 - 1800) / 800, 0, 1) : 0;
  const cityA = (1 - sm(-c.mpp, -1000, -420)) * fadeIn * (1 - sm(p, .5, .56));
+ // hide city labels that sit under the opening text while it is still visible
+ const c0a = 1 - sm(p, .03, .09); let tb = null;
+ if (c0a > .01) { const r = C0in.getBoundingClientRect(), s0 = stage.getBoundingClientRect(); tb = [r.left - s0.left - 10, r.top - s0.top - 8, r.right - s0.left + 10, r.bottom - s0.top + 8] }
  for (const m of cityEls) {
-  const [sx, sy] = toS(c, m.x, m.y); const a = m.cap ? Math.max(cityA, (1 - sm(-c.mpp, -420, -150)) * fadeIn * (1 - sm(p, .5, .56))) : cityA;
+  const [sx, sy] = toS(c, m.x, m.y); let a = m.cap ? Math.max(cityA, (1 - sm(-c.mpp, -420, -150)) * fadeIn * (1 - sm(p, .5, .56))) : cityA;
+  if (tb) { const x0 = m.l ? sx - 14 - m.w : sx - 8, x1 = m.l ? sx + 8 : sx + 14 + m.w; if (x1 > tb[0] && x0 < tb[2] && sy + 12 > tb[1] && sy - 12 < tb[3]) a *= 1 - c0a }
   m.el.style.transform = `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px)`; m.el.style.opacity = a.toFixed(3); m.el.style.visibility = a < .01 ? 'hidden' : 'visible';
  }
  const locA = sm(-c.mpp, -70, -40) * (1 - sm(p, .46, .5));
