@@ -156,7 +156,6 @@ const tech = [
 ];
 const docs = [
  ['cr', S('Commercial registration', 'السجل التجاري'), S('CR No. 1326294, Sultanate of Oman', 'سجل تجاري رقم 1326294، سلطنة عُمان'), null],
- ['riyada', S('Riyada SME card', 'بطاقة ريادة'), S('SMEs Development Authority, valid to 25 May 2027', 'هيئة تنمية المؤسسات الصغيرة والمتوسطة، سارية حتى 25 مايو 2027'), 'doc-riyada'],
  ['cert', S('Training certificate', 'شهادة تدريبية'), S('Jahiziah Foundational Pathway, IITD, under the Ministry of Higher Education, Research and Innovation, 2024', 'برنامج جاهزية رائد الأعمال المسار التأسيسي، معهد IITD، تحت إشراف وزارة التعليم العالي والبحث العلمي والابتكار، 2024'), 'doc-cert'],
  ['cis', S('Company information sheet', 'بيانات الشركة'), S('Registered details for vendor and tender forms', 'البيانات المسجّلة لنماذج الموردين والمناقصات'), null]
 ];
